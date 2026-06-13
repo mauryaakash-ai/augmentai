@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AugmentAI – Professional Image Augmentation Platform</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="home-page">
+
+<!-- ═══════════════════════════ NAV ═══════════════════════════════ -->
+<nav class="navbar navbar-expand-lg home-nav fixed-top" id="homeNav">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+      <div class="brand-icon"><i class="bi bi-layers-half"></i></div>
+      <span class="fw-bold fs-5">Augment<span class="text-primary">AI</span></span>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+        <li class="nav-item"><a class="nav-link" href="#presets">Pipelines</a></li>
+        <li class="nav-item"><a class="nav-link" href="#stats">Stats</a></li>
+        <li class="nav-item"><a class="nav-link" href="/labeling">Labeling</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+        <button id="themeToggle" class="btn btn-sm btn-ghost-nav" title="Toggle theme">
+          <i class="bi bi-moon-stars-fill"></i>
+        </button>
+        <a href="/dashboard" class="btn btn-primary btn-sm px-4 rounded-pill fw-semibold">
+          Launch App <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════ HERO ══════════════════════════════ -->
+<section class="home-hero">
+  <!-- Animated background blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <!-- Grid overlay -->
+  <div class="hero-grid-overlay"></div>
+
+  <div class="container position-relative">
+    <div class="row align-items-center min-vh-hero">
+      <div class="col-lg-6 hero-left">
+        <div class="hero-chip mb-4">
+          <span class="chip-dot"></span>
+          <span>Production-Ready · 56 Presets · Weather Simulation · Data Labeling</span>
+        </div>
+        <h1 class="hero-title mb-4">
+          Build Smarter<br>
+          <span class="hero-title-accent">ML Datasets</span><br>
+          In Seconds
+        </h1>
+        <p class="hero-subtitle mb-5">
+          AugmentAI is a professional image data augmentation platform built for
+          machine learning engineers. Upload images or ZIP archives, apply
+          geometric, colour, noise and advanced transforms, and download
+          production-ready datasets instantly.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="/dashboard" class="btn btn-hero-primary btn-lg">
+            <i class="bi bi-play-circle-fill me-2"></i>Start Augmenting
+          </a>
+          <a href="#features" class="btn btn-hero-outline btn-lg">
+            <i class="bi bi-info-circle me-2"></i>Explore Features
+          </a>
+        </div>
+        <!-- Trust badges -->
+        <div class="trust-badges mt-5 d-flex flex-wrap gap-3">
+          <div class="trust-badge"><i class="bi bi-shield-check text-success me-1"></i>Open Source</div>
+          <div class="trust-badge"><i class="bi bi-lightning-charge text-warning me-1"></i>GPU-Free</div>
+          <div class="trust-badge"><i class="bi bi-lock text-primary me-1"></i>Local Processing</div>
+          <div class="trust-badge"><i class="bi bi-file-zip text-info me-1"></i>ZIP Support</div>
+        </div>
+      </div>
+
+      <!-- Hero visual / mockup -->
+      <div class="col-lg-6 hero-right d-none d-lg-flex justify-content-center">
+        <div class="hero-mockup">
+          <div class="mockup-card mockup-card-main">
+            <div class="mockup-header">
+              <div class="mockup-dots"><span></span><span></span><span></span></div>
+              <span class="mockup-title-bar">AugmentAI Dashboard</span>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-img-grid">
+                <div class="mockup-img-cell original">
+                  <i class="bi bi-image"></i>
+                  <span>Original</span>
+                </div>
+                <div class="mockup-img-cell aug aug-1">
+                  <i class="bi bi-arrow-repeat"></i>
+                  <span>+Rotation</span>
+                </div>
+                <div class="mockup-img-cell aug aug-2">
+                  <i class="bi bi-brightness-high"></i>
+                  <span>+Bright</span>
+                </div>
+                <div class="mockup-img-cell aug aug-3">
+                  <i class="bi bi-snow2"></i>
+                  <span>+Noise</span>
+                </div>
+                <div class="mockup-img-cell aug aug-4">
+                  <i class="bi bi-symmetry-horizontal"></i>
+                  <span>+Flip</span>
+                </div>
+                <div class="mockup-img-cell aug aug-5">
+                  <i class="bi bi-crop"></i>
+                  <span>+Crop</span>
+                </div>
+              </div>
+              <div class="mockup-progress mt-2">
+                <div class="mockup-progress-label">
+                  <span>Generating batch…</span><span>48 / 50</span>
+                </div>
+                <div class="mockup-progress-bar"><div class="mockup-progress-fill"></div></div>
+              </div>
+            </div>
+          </div>
+          <!-- Floating stat cards -->
+          <div class="float-card float-card-1">
+            <i class="bi bi-collection text-primary"></i>
+            <div>
+              <div class="fw-bold">2,400+</div>
+              <div class="small text-muted">Images Generated</div>
+            </div>
+          </div>
+          <div class="float-card float-card-2">
+            <i class="bi bi-speedometer2 text-success"></i>
+            <div>
+              <div class="fw-bold">0.3s</div>
+              <div class="small text-muted">Per Image</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="scroll-indicator">
+    <div class="scroll-dot"></div>
+    <span>Scroll to explore</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ UPLOAD FORMATS BANNER ════════════ -->
+<div class="formats-banner py-3">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-center justify-content-center gap-4 text-muted small">
+      <span class="fw-semibold text-body">Accepts:</span>
+      <span><i class="bi bi-file-image me-1 text-primary"></i>JPG / JPEG</span>
+      <span><i class="bi bi-file-image me-1 text-success"></i>PNG</span>
+      <span><i class="bi bi-file-image me-1 text-warning"></i>BMP</span>
+      <span><i class="bi bi-file-zip me-1 text-danger"></i>ZIP Archive (bulk)</span>
+      <span class="vr d-none d-md-inline"></span>
+      <span><i class="bi bi-hdd me-1"></i>Max 64 MB per upload</span>
+      <span><i class="bi bi-images me-1"></i>Unlimited batch size</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ FEATURES ═════════════════════════ -->
+<section class="py-section" id="features">
+  <div class="container">
+    <div class="section-header text-center mb-5">
+      <span class="section-chip">Capabilities</span>
+      <h2 class="section-title">Everything Your Dataset Needs</h2>
+      <p class="section-sub">From simple flips to elastic deformations — all in one platform.</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Feature cards -->
+      <div class="col-md-6 col-lg-4">
+        <div class="feat-card">
+          <div class="feat-icon feat-icon-indigo"><i class="bi bi-arrows-angle-expand"></i></div>
+          <h5>Geometric Transforms</h5>
+          <p>Rotation, flip, smart auto-crop, resize, translate, scale, and shear with per-pixel precision.</p>
+          <div class="feat-tags">
+            <span>Rotation</span><span>Flip</span><span>Auto-Crop</span><span>Shear</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feat-card">
+          <div class="feat-icon feat-icon-green"><i class="bi bi-palette2"></i></div>
+          <h5>Colour Adjustments</h5>
+          <p>Brightness, contrast, saturation, hue shift, and greyscale to simulate real-world lighting conditions.</p>
+          <div class="feat-tags">
+            <span>Brightness</span><span>Contrast</span><span>Hue Shift</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feat-card">
+          <div class="feat-icon feat-icon-amber"><i class="bi bi-reception-4"></i></div>
+          <h5>Noise &amp; Blur</h5>
+          <p>Gaussian noise, salt &amp; pepper, Gaussian blur, and motion blur to harden model robustness.</p>
+          <div class="feat-tags">
+            <span>Gaussian</span><span>Salt&Pepper</span><span>Motion Blur</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feat-card">
+          <div class="feat-icon feat-icon-rose"><i class="bi bi-magic"></i></div>
+          <h5>Advanced Methods</h5>
+          <p>Random erasing, Cutout, perspective warp, elastic deformation, and CLAHE contrast enhancement.</p>
+          <div class="feat-tags">
+            <span>Cutout</span><span>Elastic</span><span>CLAHE</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feat-card">
+          <div class="feat-icon feat-icon-cyan"><i class="bi bi-file-zip"></i></div>
+          <h5>ZIP Batch Upload</h5>
+          <p>Upload an entire folder of images as a single ZIP file. Process hundreds of images in one workflow.</p>
+          <div class="feat-tags">
+            <span>ZIP Import</span><span>Bulk Process</span><span>Auto-Extract</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feat-card">
+          <div class="feat-icon feat-icon-violet"><i class="bi bi-download"></i></div>
+          <h5>Flexible Download</h5>
+          <p>Download individual images, a full ZIP archive with naming conventions, or a JSON augmentation report.</p>
+          <div class="feat-tags">
+            <span>ZIP Export</span><span>JSON Report</span><span>Bulk DL</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ PIPELINE PRESETS ══════════════════ -->
+<section class="py-section bg-body-secondary" id="presets">
+  <div class="container">
+    <div class="section-header text-center mb-5">
+      <span class="section-chip">Presets</span>
+      <h2 class="section-title">Task-Specific Pipelines</h2>
+      <p class="section-sub">One click to apply a curated augmentation pipeline for your ML task.</p>
+    </div>
+
+    <div class="row g-3">
+      <!-- Row 1 – Basic & Geometric -->
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=classification" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(99,102,241,.12);color:#6366f1"><i class="bi bi-tag-fill"></i></div>
+          <div class="pipeline-name">Classification</div>
+          <div class="pipeline-desc">Flip · Rotate · Crop · Colour</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=object_detection" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(16,185,129,.12);color:#10b981"><i class="bi bi-bounding-box-circles"></i></div>
+          <div class="pipeline-name">Object Detection</div>
+          <div class="pipeline-desc">YOLO · Mosaic · Scale</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=semantic_segmentation" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(6,182,212,.12);color:#06b6d4"><i class="bi bi-grid"></i></div>
+          <div class="pipeline-name">Segmentation</div>
+          <div class="pipeline-desc">Elastic · Crop · Flip</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=ocr_general" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(245,158,11,.12);color:#f59e0b"><i class="bi bi-fonts"></i></div>
+          <div class="pipeline-name">OCR General</div>
+          <div class="pipeline-desc">Perspective · Noise · Contrast</div>
+        </a>
+      </div>
+      <!-- Row 2 – ANPR & Face -->
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=number_plate_detection" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(6,182,212,.12);color:#06b6d4"><i class="bi bi-car-front-fill"></i></div>
+          <div class="pipeline-name">Number Plate (ANPR)</div>
+          <div class="pipeline-desc">Warp · Motion Blur · Shadow</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=number_plate_ocr" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(234,179,8,.12);color:#eab308"><i class="bi bi-123"></i></div>
+          <div class="pipeline-name">Plate OCR</div>
+          <div class="pipeline-desc">Rotate · Contrast · Noise</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=face_recognition" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(139,92,246,.12);color:#8b5cf6"><i class="bi bi-person-bounding-box"></i></div>
+          <div class="pipeline-name">Face Recognition</div>
+          <div class="pipeline-desc">Flip · Bright · Noise · Crop</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=pose_estimation" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(244,63,94,.12);color:#f43f5e"><i class="bi bi-person-arms-up"></i></div>
+          <div class="pipeline-name">Pose Estimation</div>
+          <div class="pipeline-desc">Rotate · Scale · Flip</div>
+        </a>
+      </div>
+      <!-- Row 3 – Medical -->
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=medical_imaging" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(239,68,68,.12);color:#ef4444"><i class="bi bi-heart-pulse-fill"></i></div>
+          <div class="pipeline-name">Medical Imaging</div>
+          <div class="pipeline-desc">CLAHE · Elastic · Blur</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=xray_ct" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(107,114,128,.12);color:#6b7280"><i class="bi bi-radioactive"></i></div>
+          <div class="pipeline-name">X-Ray / CT Scan</div>
+          <div class="pipeline-desc">CLAHE · Elastic · Contrast</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=skin_lesion" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(244,63,94,.12);color:#f43f5e"><i class="bi bi-circle-half"></i></div>
+          <div class="pipeline-name">Skin Lesion</div>
+          <div class="pipeline-desc">Rotate · Flip · Elastic · CLAHE</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=retinal" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(59,130,246,.12);color:#3b82f6"><i class="bi bi-eye-fill"></i></div>
+          <div class="pipeline-name">Retinal Imaging</div>
+          <div class="pipeline-desc">CLAHE · Elastic · Blur</div>
+        </a>
+      </div>
+      <!-- Row 4 – Satellite/Driving/Industrial -->
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=satellite" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(20,184,166,.12);color:#14b8a6"><i class="bi bi-globe-americas"></i></div>
+          <div class="pipeline-name">Satellite / Remote Sensing</div>
+          <div class="pipeline-desc">Rotate 90° · Scale · CLAHE</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=autonomous_driving" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(99,102,241,.12);color:#6366f1"><i class="bi bi-car-front"></i></div>
+          <div class="pipeline-name">Autonomous Driving</div>
+          <div class="pipeline-desc">Rain · Fog · Flare · Shadow</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=traffic_sign" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(234,179,8,.12);color:#eab308"><i class="bi bi-sign-stop-fill"></i></div>
+          <div class="pipeline-name">Traffic Sign</div>
+          <div class="pipeline-desc">Rotate · Perspective · Noise</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=defect_detection" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(251,146,60,.12);color:#fb923c"><i class="bi bi-tools"></i></div>
+          <div class="pipeline-name">Industrial Defect</div>
+          <div class="pipeline-desc">Noise · Sharpen · Contrast</div>
+        </a>
+      </div>
+      <!-- Row 5 – Advanced DL & Specialty -->
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=self_supervised" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(139,92,246,.12);color:#8b5cf6"><i class="bi bi-link-45deg"></i></div>
+          <div class="pipeline-name">Self-Supervised (SimCLR)</div>
+          <div class="pipeline-desc">Crop · Jitter · Blur · Gray</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=gan_training" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(16,185,129,.12);color:#10b981"><i class="bi bi-bezier"></i></div>
+          <div class="pipeline-name">GAN Training</div>
+          <div class="pipeline-desc">Crop · Flip · Scale · Noise</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=low_light" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(99,102,241,.12);color:#6366f1"><i class="bi bi-moon-stars-fill"></i></div>
+          <div class="pipeline-name">Low-Light Vision</div>
+          <div class="pipeline-desc">CLAHE · Brightness · Noise</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="/dashboard?preset=document_scan" class="pipeline-card">
+          <div class="pipeline-icon" style="background:rgba(107,114,128,.12);color:#6b7280"><i class="bi bi-file-earmark-text-fill"></i></div>
+          <div class="pipeline-name">Document Scan</div>
+          <div class="pipeline-desc">Shear · Perspective · Contrast</div>
+        </a>
+      </div>
+    </div>
+    <div class="text-center mt-4">
+      <a href="/dashboard" class="btn btn-outline-primary">
+        <i class="bi bi-grid-3x3 me-2"></i>View All 56 Presets in Dashboard
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ STATS COUNTER ══════════════════ -->
+<section class="py-section" id="stats">
+  <div class="container">
+    <div class="stats-strip">
+      <div class="stat-strip-item">
+        <div class="stat-strip-num" id="liveTotal">—</div>
+        <div class="stat-strip-label">Images Generated</div>
+      </div>
+      <div class="stat-strip-divider"></div>
+      <div class="stat-strip-item">
+        <div class="stat-strip-num" id="liveSessions">—</div>
+        <div class="stat-strip-label">Sessions Run</div>
+      </div>
+      <div class="stat-strip-divider"></div>
+      <div class="stat-strip-item">
+        <div class="stat-strip-num">32+</div>
+        <div class="stat-strip-label">Augmentation Types</div>
+      </div>
+      <div class="stat-strip-divider"></div>
+      <div class="stat-strip-item">
+        <div class="stat-strip-num">56</div>
+        <div class="stat-strip-label">Pipeline Presets</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ HOW IT WORKS ══════════════════════ -->
+<section class="py-section bg-body-secondary">
+  <div class="container">
+    <div class="section-header text-center mb-5">
+      <span class="section-chip">Workflow</span>
+      <h2 class="section-title">How It Works</h2>
+    </div>
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-4">
+        <div class="step-card">
+          <div class="step-number">01</div>
+          <i class="bi bi-upload step-icon"></i>
+          <h5>Upload Images or ZIP</h5>
+          <p class="text-muted">Drag and drop individual images or a full ZIP archive containing your dataset.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="step-card">
+          <div class="step-number">02</div>
+          <i class="bi bi-sliders step-icon"></i>
+          <h5>Configure Augmentations</h5>
+          <p class="text-muted">Choose a preset pipeline or hand-tune 20+ augmentation parameters in the dashboard.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="step-card">
+          <div class="step-number">03</div>
+          <i class="bi bi-download step-icon"></i>
+          <h5>Download Dataset</h5>
+          <p class="text-muted">Generate up to 50 copies per image and download the full augmented dataset as a ZIP.</p>
+        </div>
+      </div>
+    </div>
+    <div class="text-center mt-5">
+      <a href="/dashboard" class="btn btn-hero-primary btn-lg px-5">
+        <i class="bi bi-rocket-takeoff me-2"></i>Open Dashboard
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FOOTER ══════════════════════════ -->
+<footer class="home-footer">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-4 mb-3 mb-md-0">
+        <div class="d-flex align-items-center gap-2">
+          <div class="brand-icon brand-icon-sm"><i class="bi bi-layers-half"></i></div>
+          <span class="fw-bold">Augment<span class="text-primary">AI</span></span>
+        </div>
+        <p class="text-muted small mt-2 mb-0">Professional image dataset augmentation for ML engineers.</p>
+      </div>
+      <div class="col-md-4 text-center mb-3 mb-md-0">
+        <div class="d-flex justify-content-center gap-4 small">
+          <a href="/dashboard" class="footer-link">Dashboard</a>
+          <a href="/results" class="footer-link">Results</a>
+          <a href="/history" class="footer-link">History</a>
+        </div>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <p class="text-muted small mb-0">
+          &copy; 2026 AugmentAI &nbsp;·&nbsp; Built with Flask &amp; OpenCV
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+  // ── Navbar scroll effect ──────────────────────────────────────
+  const nav = document.getElementById('homeNav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // ── Live stats from API ───────────────────────────────────────
+  fetch('/stats').then(r => r.json()).then(d => {
+    const t = document.getElementById('liveTotal');
+    const s = document.getElementById('liveSessions');
+    if (t) t.textContent = d.total_images_generated.toLocaleString();
+    if (s) s.textContent = d.total_sessions.toLocaleString();
+  }).catch(() => {});
+</script>
+</body>
+</html>

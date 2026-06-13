@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard – AugmentAI</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- ── NAV ─────────────────────────────────────────────────────── -->
+<nav class="navbar navbar-expand-lg navbar-glass fixed-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/">
+      <div class="brand-icon"><i class="bi bi-layers-half"></i></div>
+      Augment<span class="text-primary">AI</span>
+    </a>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <a href="/"        class="btn btn-sm btn-outline-secondary"><i class="bi bi-house me-1"></i>Home</a>
+      <a href="/labeling" class="btn btn-sm btn-outline-success"><i class="bi bi-tag me-1"></i>Labeling</a>
+      <a href="/results" class="btn btn-sm btn-outline-primary"><i class="bi bi-images me-1"></i>Results</a>
+      <button id="themeToggle" class="btn btn-sm btn-outline-secondary" title="Toggle dark mode">
+        <i class="bi bi-moon-stars-fill"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════ LAYOUT ══════════════════════════════ -->
+<div class="dashboard-layout">
+
+<!-- ══════════════════════ SIDEBAR ═════════════════════════════════ -->
+<aside class="sidebar">
+
+  <div class="sidebar-header d-flex align-items-center justify-content-between">
+    <h6 class="fw-bold mb-0"><i class="bi bi-sliders me-2 text-primary"></i>Controls</h6>
+    <span class="badge bg-primary-subtle text-primary" id="activeAugCount">0 active</span>
+  </div>
+
+  <!-- ── Upload (Image / ZIP tabs) ───────────────────────────────── -->
+  <div class="sidebar-section">
+    <label class="sidebar-label">Upload</label>
+    <!-- Tab switcher -->
+    <div class="d-flex gap-1 p-1 mb-2 rounded-2" style="background:var(--border-color)">
+      <div class="upload-tab active" id="tabImg" onclick="switchUploadTab('img')">
+        <i class="bi bi-image me-1"></i>Image
+      </div>
+      <div class="upload-tab" id="tabZip" onclick="switchUploadTab('zip')">
+        <i class="bi bi-file-zip me-1"></i>ZIP
+      </div>
+    </div>
+
+    <!-- Image upload panel -->
+    <div id="panelImg">
+      <div class="drop-zone" id="sidebarDropZone">
+        <i class="bi bi-cloud-arrow-up text-primary mb-1 d-block fs-4"></i>
+        <p class="mb-1 small fw-semibold">Drop image or click</p>
+        <p class="text-muted mb-2" style="font-size:.72rem">JPG · PNG · BMP</p>
+        <label class="btn btn-outline-primary btn-sm">
+          Browse
+          <input type="file" id="sidebarFileInput" accept=".jpg,.jpeg,.png,.bmp" class="d-none" />
+        </label>
+      </div>
+    </div>
+
+    <!-- ZIP upload panel -->
+    <div id="panelZip" class="d-none">
+      <div class="drop-zone" id="zipDropZone">
+        <i class="bi bi-file-zip text-info mb-1 d-block fs-4"></i>
+        <p class="mb-1 small fw-semibold">Drop a ZIP archive</p>
+        <p class="text-muted mb-2" style="font-size:.72rem">Contains JPG/PNG/BMP images</p>
+        <label class="btn btn-outline-info btn-sm">
+          Browse ZIP
+          <input type="file" id="zipFileInput" accept=".zip" class="d-none" />
+        </label>
+      </div>
+      <div id="zipInfo" class="mt-2 small text-muted d-none"></div>
+    </div>
+
+    <!-- Uploaded thumbnails strip -->
+    <div id="uploadedStrip" class="gallery-grid mt-2 d-none"></div>
+    <!-- Current file indicator -->
+    <div id="currentFileBadge" class="mt-2 d-none">
+      <span class="badge bg-success-subtle text-success w-100 text-truncate py-1 px-2 rounded-2" id="currentFileLabel"></span>
+    </div>
+  </div>
+
+  <!-- ── Preset pipeline (56 presets — loaded dynamically from /presets) ── -->
+  <div class="sidebar-section">
+    <label class="sidebar-label">Pipeline Preset <span class="badge bg-success-subtle text-success ms-1">56 presets</span></label>
+    <select id="presetSelect" class="form-select form-select-sm">
+      <option value="">— Custom (manual) —</option>
+      <!-- Populated by dashboard.js from /presets API -->
+    </select>
+    <p class="text-muted mt-1 mb-0" style="font-size:.7rem">19 categories · covers all major CV tasks</p>
+  </div>
+
+  <!-- ══════════ GEOMETRIC ══════════ -->
+  <div class="sidebar-section">
+    <div class="section-title-collapse" data-bs-toggle="collapse" data-bs-target="#geoPanel">
+      <i class="bi bi-arrows-angle-expand text-primary"></i> Geometric
+      <i class="bi bi-chevron-down ms-auto"></i>
+    </div>
+    <div id="geoPanel" class="collapse show mt-2">
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_rotation" />
+          <label class="form-check-label small" for="chk_rotation">Rotation</label>
+        </div>
+        <div class="aug-params" id="params_rotation">
+          <label class="param-label">Angle <span id="val_rotation">15</span>°</label>
+          <input type="range" class="form-range" min="-180" max="180" value="15"
+            oninput="document.getElementById('val_rotation').textContent=this.value"
+            data-param="rotation" data-key="angle" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_horizontal_flip" />
+          <label class="form-check-label small" for="chk_horizontal_flip">Horizontal Flip</label>
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_vertical_flip" />
+          <label class="form-check-label small" for="chk_vertical_flip">Vertical Flip</label>
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_random_crop" />
+          <label class="form-check-label small" for="chk_random_crop">Random Crop</label>
+        </div>
+        <div class="aug-params" id="params_random_crop">
+          <label class="param-label">Scale <span id="val_random_crop">0.80</span></label>
+          <input type="range" class="form-range" min="0.3" max="0.99" step="0.01" value="0.80"
+            oninput="document.getElementById('val_random_crop').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="random_crop" data-key="scale" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_auto_crop" />
+          <label class="form-check-label small" for="chk_auto_crop">
+            Smart Auto-Crop <span class="badge bg-info-subtle text-info ms-1" style="font-size:.65rem">NEW</span>
+          </label>
+        </div>
+        <div class="aug-params" id="params_auto_crop">
+          <label class="param-label">Padding <span id="val_auto_crop">0.10</span></label>
+          <input type="range" class="form-range" min="0.0" max="0.4" step="0.01" value="0.10"
+            oninput="document.getElementById('val_auto_crop').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="auto_crop" data-key="pad_fraction" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_resize" />
+          <label class="form-check-label small" for="chk_resize">Resize</label>
+        </div>
+        <div class="aug-params" id="params_resize">
+          <div class="row g-1">
+            <div class="col-6">
+              <input type="number" class="form-control form-control-sm" id="resize_w" value="224" placeholder="W" data-param="resize" data-key="width" />
+            </div>
+            <div class="col-6">
+              <input type="number" class="form-control form-control-sm" id="resize_h" value="224" placeholder="H" data-param="resize" data-key="height" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_translation" />
+          <label class="form-check-label small" for="chk_translation">Translation</label>
+        </div>
+        <div class="aug-params" id="params_translation">
+          <label class="param-label">Tx <span id="val_tx">0.10</span></label>
+          <input type="range" class="form-range" min="-0.5" max="0.5" step="0.01" value="0.10"
+            oninput="document.getElementById('val_tx').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="translation" data-key="tx" />
+          <label class="param-label">Ty <span id="val_ty">0.10</span></label>
+          <input type="range" class="form-range" min="-0.5" max="0.5" step="0.01" value="0.10"
+            oninput="document.getElementById('val_ty').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="translation" data-key="ty" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_scaling" />
+          <label class="form-check-label small" for="chk_scaling">Scaling</label>
+        </div>
+        <div class="aug-params" id="params_scaling">
+          <label class="param-label">Scale X <span id="val_sx">1.20</span></label>
+          <input type="range" class="form-range" min="0.5" max="2.0" step="0.05" value="1.20"
+            oninput="document.getElementById('val_sx').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="scaling" data-key="scale_x" />
+          <label class="param-label">Scale Y <span id="val_sy">1.20</span></label>
+          <input type="range" class="form-range" min="0.5" max="2.0" step="0.05" value="1.20"
+            oninput="document.getElementById('val_sy').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="scaling" data-key="scale_y" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_shearing" />
+          <label class="form-check-label small" for="chk_shearing">Shearing</label>
+        </div>
+        <div class="aug-params" id="params_shearing">
+          <label class="param-label">Shear <span id="val_shear">0.20</span></label>
+          <input type="range" class="form-range" min="-0.5" max="0.5" step="0.01" value="0.20"
+            oninput="document.getElementById('val_shear').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="shearing" data-key="shear" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ COLOR ══════════ -->
+  <div class="sidebar-section">
+    <div class="section-title-collapse" data-bs-toggle="collapse" data-bs-target="#colorPanel">
+      <i class="bi bi-palette2 text-success"></i> Color
+      <i class="bi bi-chevron-down ms-auto"></i>
+    </div>
+    <div id="colorPanel" class="collapse show mt-2">
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_brightness" />
+          <label class="form-check-label small" for="chk_brightness">Brightness</label>
+        </div>
+        <div class="aug-params" id="params_brightness">
+          <label class="param-label">Factor <span id="val_brightness">1.20</span></label>
+          <input type="range" class="form-range" min="0.1" max="3.0" step="0.05" value="1.20"
+            oninput="document.getElementById('val_brightness').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="brightness" data-key="factor" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_contrast" />
+          <label class="form-check-label small" for="chk_contrast">Contrast</label>
+        </div>
+        <div class="aug-params" id="params_contrast">
+          <label class="param-label">Factor <span id="val_contrast">1.20</span></label>
+          <input type="range" class="form-range" min="0.1" max="3.0" step="0.05" value="1.20"
+            oninput="document.getElementById('val_contrast').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="contrast" data-key="factor" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_saturation" />
+          <label class="form-check-label small" for="chk_saturation">Saturation</label>
+        </div>
+        <div class="aug-params" id="params_saturation">
+          <label class="param-label">Factor <span id="val_saturation">1.20</span></label>
+          <input type="range" class="form-range" min="0.0" max="3.0" step="0.05" value="1.20"
+            oninput="document.getElementById('val_saturation').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="saturation" data-key="factor" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_hue_shift" />
+          <label class="form-check-label small" for="chk_hue_shift">Hue Shift</label>
+        </div>
+        <div class="aug-params" id="params_hue_shift">
+          <label class="param-label">Shift <span id="val_hue">10</span>°</label>
+          <input type="range" class="form-range" min="-180" max="180" value="10"
+            oninput="document.getElementById('val_hue').textContent=this.value"
+            data-param="hue_shift" data-key="shift" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_grayscale" />
+          <label class="form-check-label small" for="chk_grayscale">Grayscale</label>
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_gamma_correction" />
+          <label class="form-check-label small" for="chk_gamma_correction">Gamma Correction</label>
+        </div>
+        <div class="aug-params" id="params_gamma_correction">
+          <label class="param-label">Gamma <span id="val_gamma">1.20</span></label>
+          <input type="range" class="form-range" min="0.2" max="3.0" step="0.05" value="1.20"
+            oninput="document.getElementById('val_gamma').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="gamma_correction" data-key="gamma" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ NOISE / BLUR ══════════ -->
+  <div class="sidebar-section">
+    <div class="section-title-collapse" data-bs-toggle="collapse" data-bs-target="#noisePanel">
+      <i class="bi bi-reception-4 text-warning"></i> Noise &amp; Blur
+      <i class="bi bi-chevron-down ms-auto"></i>
+    </div>
+    <div id="noisePanel" class="collapse show mt-2">
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_gaussian_noise" />
+          <label class="form-check-label small" for="chk_gaussian_noise">Gaussian Noise</label>
+        </div>
+        <div class="aug-params" id="params_gaussian_noise">
+          <label class="param-label">Std Dev <span id="val_gnoise">25</span></label>
+          <input type="range" class="form-range" min="1" max="100" value="25"
+            oninput="document.getElementById('val_gnoise').textContent=this.value"
+            data-param="gaussian_noise" data-key="std" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_salt_pepper" />
+          <label class="form-check-label small" for="chk_salt_pepper">Salt &amp; Pepper</label>
+        </div>
+        <div class="aug-params" id="params_salt_pepper">
+          <label class="param-label">Amount <span id="val_sp">0.02</span></label>
+          <input type="range" class="form-range" min="0.001" max="0.2" step="0.001" value="0.02"
+            oninput="document.getElementById('val_sp').textContent=parseFloat(this.value).toFixed(3)"
+            data-param="salt_pepper" data-key="amount" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_gaussian_blur" />
+          <label class="form-check-label small" for="chk_gaussian_blur">Gaussian Blur</label>
+        </div>
+        <div class="aug-params" id="params_gaussian_blur">
+          <label class="param-label">Kernel <span id="val_gblur">5</span></label>
+          <input type="range" class="form-range" min="1" max="25" step="2" value="5"
+            oninput="document.getElementById('val_gblur').textContent=this.value"
+            data-param="gaussian_blur" data-key="kernel" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_motion_blur" />
+          <label class="form-check-label small" for="chk_motion_blur">Motion Blur</label>
+        </div>
+        <div class="aug-params" id="params_motion_blur">
+          <label class="param-label">Kernel <span id="val_mblur">15</span></label>
+          <input type="range" class="form-range" min="3" max="51" step="2" value="15"
+            oninput="document.getElementById('val_mblur').textContent=this.value"
+            data-param="motion_blur" data-key="kernel" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ WEATHER SIMULATION ══════════ -->
+  <div class="sidebar-section">
+    <div class="section-title-collapse" data-bs-toggle="collapse" data-bs-target="#weatherPanel">
+      <i class="bi bi-cloud-lightning text-info"></i> Weather Simulation
+      <span class="badge bg-info-subtle text-info ms-1" style="font-size:.6rem">NEW</span>
+      <i class="bi bi-chevron-down ms-auto"></i>
+    </div>
+    <div id="weatherPanel" class="collapse show mt-2">
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_rain" />
+          <label class="form-check-label small" for="chk_rain"><i class="bi bi-cloud-rain text-primary me-1"></i>Rain</label>
+        </div>
+        <div class="aug-params" id="params_rain">
+          <label class="param-label">Intensity <span id="val_rain">0.30</span></label>
+          <input type="range" class="form-range" min="0.1" max="1.0" step="0.05" value="0.30"
+            oninput="document.getElementById('val_rain').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="rain" data-key="intensity" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_fog" />
+          <label class="form-check-label small" for="chk_fog"><i class="bi bi-cloud-fog text-secondary me-1"></i>Fog</label>
+        </div>
+        <div class="aug-params" id="params_fog">
+          <label class="param-label">Intensity <span id="val_fog">0.40</span></label>
+          <input type="range" class="form-range" min="0.05" max="0.9" step="0.05" value="0.40"
+            oninput="document.getElementById('val_fog').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="fog" data-key="intensity" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_snow" />
+          <label class="form-check-label small" for="chk_snow"><i class="bi bi-snow text-info me-1"></i>Snow</label>
+        </div>
+        <div class="aug-params" id="params_snow">
+          <label class="param-label">Intensity <span id="val_snow">0.30</span></label>
+          <input type="range" class="form-range" min="0.1" max="0.9" step="0.05" value="0.30"
+            oninput="document.getElementById('val_snow').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="snow" data-key="intensity" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_sun_flare" />
+          <label class="form-check-label small" for="chk_sun_flare"><i class="bi bi-sun text-warning me-1"></i>Sun Flare</label>
+        </div>
+        <div class="aug-params" id="params_sun_flare">
+          <label class="param-label">Intensity <span id="val_flare">0.50</span></label>
+          <input type="range" class="form-range" min="0.1" max="1.0" step="0.05" value="0.50"
+            oninput="document.getElementById('val_flare').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="sun_flare" data-key="intensity" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_shadow" />
+          <label class="form-check-label small" for="chk_shadow"><i class="bi bi-shadows text-dark me-1"></i>Shadows</label>
+        </div>
+        <div class="aug-params" id="params_shadow">
+          <label class="param-label">Intensity <span id="val_shadow">0.40</span></label>
+          <input type="range" class="form-range" min="0.1" max="0.8" step="0.05" value="0.40"
+            oninput="document.getElementById('val_shadow').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="shadow" data-key="intensity" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ EXTRA FILTERS ══════════ -->
+  <div class="sidebar-section">
+    <div class="section-title-collapse" data-bs-toggle="collapse" data-bs-target="#filtersPanel">
+      <i class="bi bi-stars text-violet"></i> Extra Filters
+      <i class="bi bi-chevron-down ms-auto"></i>
+    </div>
+    <div id="filtersPanel" class="collapse show mt-2">
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_median_blur" />
+          <label class="form-check-label small" for="chk_median_blur">Median Blur</label>
+        </div>
+        <div class="aug-params" id="params_median_blur">
+          <label class="param-label">Kernel <span id="val_medblur">5</span></label>
+          <input type="range" class="form-range" min="3" max="15" step="2" value="5"
+            oninput="document.getElementById('val_medblur').textContent=this.value"
+            data-param="median_blur" data-key="kernel" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_sharpen" />
+          <label class="form-check-label small" for="chk_sharpen">Sharpen</label>
+        </div>
+        <div class="aug-params" id="params_sharpen">
+          <label class="param-label">Strength <span id="val_sharpen">1.50</span></label>
+          <input type="range" class="form-range" min="1.0" max="4.0" step="0.1" value="1.50"
+            oninput="document.getElementById('val_sharpen').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="sharpen" data-key="strength" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_zoom" />
+          <label class="form-check-label small" for="chk_zoom">Zoom</label>
+        </div>
+        <div class="aug-params" id="params_zoom">
+          <label class="param-label">Factor <span id="val_zoom">1.20</span></label>
+          <input type="range" class="form-range" min="0.5" max="2.5" step="0.05" value="1.20"
+            oninput="document.getElementById('val_zoom').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="zoom" data-key="factor" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_center_crop" />
+          <label class="form-check-label small" for="chk_center_crop">Center Crop</label>
+        </div>
+        <div class="aug-params" id="params_center_crop">
+          <label class="param-label">Scale <span id="val_ccrop">0.90</span></label>
+          <input type="range" class="form-range" min="0.5" max="0.99" step="0.01" value="0.90"
+            oninput="document.getElementById('val_ccrop').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="center_crop" data-key="scale" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ ADVANCED ══════════ -->
+  <div class="sidebar-section">
+    <div class="section-title-collapse" data-bs-toggle="collapse" data-bs-target="#advPanel">
+      <i class="bi bi-magic text-danger"></i> Advanced
+      <i class="bi bi-chevron-down ms-auto"></i>
+    </div>
+    <div id="advPanel" class="collapse show mt-2">
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_random_erasing" />
+          <label class="form-check-label small" for="chk_random_erasing">Random Erasing</label>
+        </div>
+        <div class="aug-params" id="params_random_erasing">
+          <label class="param-label">Probability <span id="val_re">0.50</span></label>
+          <input type="range" class="form-range" min="0.1" max="1.0" step="0.05" value="0.50"
+            oninput="document.getElementById('val_re').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="random_erasing" data-key="probability" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_cutout" />
+          <label class="form-check-label small" for="chk_cutout">Cutout</label>
+        </div>
+        <div class="aug-params" id="params_cutout">
+          <label class="param-label">Holes <span id="val_cutout_n">4</span></label>
+          <input type="range" class="form-range" min="1" max="16" value="4"
+            oninput="document.getElementById('val_cutout_n').textContent=this.value"
+            data-param="cutout" data-key="num_holes" />
+          <label class="param-label">Size <span id="val_cutout_s">32</span>px</label>
+          <input type="range" class="form-range" min="8" max="128" step="8" value="32"
+            oninput="document.getElementById('val_cutout_s').textContent=this.value"
+            data-param="cutout" data-key="hole_size" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_perspective" />
+          <label class="form-check-label small" for="chk_perspective">Perspective</label>
+        </div>
+        <div class="aug-params" id="params_perspective">
+          <label class="param-label">Distortion <span id="val_persp">0.20</span></label>
+          <input type="range" class="form-range" min="0.05" max="0.5" step="0.01" value="0.20"
+            oninput="document.getElementById('val_persp').textContent=parseFloat(this.value).toFixed(2)"
+            data-param="perspective" data-key="distortion" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_elastic" />
+          <label class="form-check-label small" for="chk_elastic">Elastic Transform</label>
+        </div>
+        <div class="aug-params" id="params_elastic">
+          <label class="param-label">Alpha <span id="val_ea">50</span></label>
+          <input type="range" class="form-range" min="10" max="200" value="50"
+            oninput="document.getElementById('val_ea').textContent=this.value"
+            data-param="elastic" data-key="alpha" />
+          <label class="param-label">Sigma <span id="val_es">5</span></label>
+          <input type="range" class="form-range" min="1" max="20" value="5"
+            oninput="document.getElementById('val_es').textContent=this.value"
+            data-param="elastic" data-key="sigma" />
+        </div>
+      </div>
+
+      <div class="aug-toggle-row">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input aug-chk" type="checkbox" id="chk_clahe" />
+          <label class="form-check-label small" for="chk_clahe">CLAHE</label>
+        </div>
+        <div class="aug-params" id="params_clahe">
+          <label class="param-label">Clip Limit <span id="val_clahe">2.0</span></label>
+          <input type="range" class="form-range" min="0.5" max="10.0" step="0.5" value="2.0"
+            oninput="document.getElementById('val_clahe').textContent=parseFloat(this.value).toFixed(1)"
+            data-param="clahe" data-key="clip_limit" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ COPIES & ACTIONS ══════════ -->
+  <div class="sidebar-section">
+    <label class="sidebar-label">Copies per Image</label>
+    <input type="number" id="numCopies" class="form-control form-control-sm" value="5" min="1" max="50" />
+  </div>
+
+  <div class="sidebar-section d-grid gap-2">
+    <button id="previewBtn" class="btn btn-outline-info btn-sm">
+      <i class="bi bi-eye me-1"></i>Live Preview
+    </button>
+    <button id="generateBtn" class="btn btn-primary">
+      <i class="bi bi-magic me-2"></i>Generate Dataset
+    </button>
+  </div>
+
+  <!-- Progress -->
+  <div id="genProgress" class="sidebar-section d-none">
+    <div class="progress mb-2" style="height:8px">
+      <div id="genProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" style="width:0%"></div>
+    </div>
+    <p id="genProgressText" class="text-muted small mb-0 text-center">Preparing…</p>
+  </div>
+
+</aside><!-- /sidebar -->
+
+<!-- ══════════════════════ MAIN CONTENT ════════════════════════════ -->
+<main class="dashboard-main">
+
+  <!-- Stats row -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+      <div class="stat-card card border-0 shadow-sm p-3 text-center">
+        <div class="stat-icon bg-primary-subtle text-primary mb-2 mx-auto"><i class="bi bi-images"></i></div>
+        <div class="fw-bold fs-4" id="statUploaded">0</div>
+        <div class="text-muted small">Uploaded</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="stat-card card border-0 shadow-sm p-3 text-center">
+        <div class="stat-icon bg-success-subtle text-success mb-2 mx-auto"><i class="bi bi-collection"></i></div>
+        <div class="fw-bold fs-4" id="statGenerated">0</div>
+        <div class="text-muted small">Generated</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="stat-card card border-0 shadow-sm p-3 text-center">
+        <div class="stat-icon bg-warning-subtle text-warning mb-2 mx-auto"><i class="bi bi-gear-wide-connected"></i></div>
+        <div class="fw-bold fs-4" id="statAugs">0</div>
+        <div class="text-muted small">Augs Active</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="stat-card card border-0 shadow-sm p-3 text-center">
+        <div class="stat-icon bg-info-subtle text-info mb-2 mx-auto"><i class="bi bi-stopwatch"></i></div>
+        <div class="fw-bold fs-4" id="statTime">—</div>
+        <div class="text-muted small">Last Time</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Before / After preview -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent border-0 py-3 d-flex align-items-center justify-content-between">
+      <h6 class="mb-0 fw-bold"><i class="bi bi-layout-split me-2 text-primary"></i>Before / After Preview</h6>
+      <label class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-upload me-1"></i>Load Image
+        <input type="file" id="mainFileInput" accept=".jpg,.jpeg,.png,.bmp" class="d-none" />
+      </label>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="preview-panel">
+            <div class="preview-placeholder" id="originalPlaceholder">
+              <i class="bi bi-image display-4 text-muted"></i>
+              <p class="text-muted mt-2 small">Original image here</p>
+            </div>
+            <img id="originalImg" src="" alt="Original" class="preview-img d-none" />
+          </div>
+          <p class="text-center small text-muted mt-1">Original</p>
+        </div>
+        <div class="col-md-6">
+          <div class="preview-panel">
+            <div class="preview-placeholder" id="augmentedPlaceholder">
+              <i class="bi bi-stars display-4 text-muted"></i>
+              <p class="text-muted mt-2 small">Preview will appear here</p>
+            </div>
+            <img id="augmentedImg" src="" alt="Augmented" class="preview-img d-none" />
+            <div id="previewSpinner" class="preview-spinner d-none">
+              <div class="spinner-border text-primary"></div>
+            </div>
+          </div>
+          <p class="text-center small text-muted mt-1">Augmented Preview</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metadata -->
+  <div id="metadataCard" class="card border-0 shadow-sm mb-4 d-none">
+    <div class="card-body py-3">
+      <h6 class="fw-bold mb-2"><i class="bi bi-info-circle me-2 text-info"></i>Image Metadata</h6>
+      <div id="metadataContent" class="row g-2 small text-muted"></div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent border-0 py-3 d-flex justify-content-between align-items-center">
+      <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2 text-secondary"></i>Augmentation History</h6>
+      <button class="btn btn-sm btn-outline-secondary" onclick="loadHistory()">
+        <i class="bi bi-arrow-clockwise"></i>
+      </button>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>File</th><th>Preset / Augs</th><th>Copies</th><th>Generated</th><th>Time</th><th>Date</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="7" class="text-center text-muted py-4">No history yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div><!-- /dashboard-layout -->
+
+<!-- Toast container -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
