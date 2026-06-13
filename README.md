@@ -4,7 +4,7 @@
 
 ---
 
-## 🚀 Overview
+##  Overview
 
 AugmentAI is a production-grade web platform for **image data augmentation** and **annotation** designed for deep learning practitioners, computer vision engineers, and ML teams.
 
@@ -20,7 +20,7 @@ AugmentAI is a production-grade web platform for **image data augmentation** and
 
 ---
 
-## 📦 Installation
+##  Installation
 
 ### 1. Create Virtual Environment
 ```bash
@@ -45,7 +45,7 @@ Then open: **http://localhost:5000**
 
 ---
 
-## 🎯 32 Augmentation Presets
+##  32 Augmentation Presets
 
 ### Basic Processing
 - Basic Resize, Crop, Normalization
@@ -97,7 +97,7 @@ Then open: **http://localhost:5000**
 
 ---
 
-## 🛠️ Project Structure
+##  Project Structure
 
 ```
 AugmentAI/
@@ -141,7 +141,7 @@ AugmentAI/
 
 ---
 
-## 🎨 Augmentation Operations
+## Augmentation Operations
 
 ### Geometric (10)
 - Rotation, Horizontal/Vertical Flip, Random Crop, Center Crop, Smart Auto-Crop
@@ -161,7 +161,7 @@ AugmentAI/
 
 ---
 
-## 📊 API Endpoints
+##  API Endpoints
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -185,7 +185,7 @@ AugmentAI/
 
 ---
 
-## 🏷️ Data Labeling
+## Data Labeling
 
 The labeling tool supports:
 - **Bounding Box** annotation
@@ -195,7 +195,7 @@ The labeling tool supports:
 
 ---
 
-## 🚨 Important Notes
+## Important Notes
 
 ### Rate Limits
 We hit OpenAI's rate limit during build. The following files need to be created manually:
@@ -221,7 +221,7 @@ import cv2
 
 ---
 
-## 🎯 Usage Examples
+##  Usage Examples
 
 ### 1. Upload & Augment
 ```python
@@ -269,7 +269,7 @@ import cv2
 
 ---
 
-## 📈 Performance
+##  Performance
 
 - **Single image augmentation**: ~50-200ms
 - **Batch 100 images × 10 copies**: ~30-60 seconds
@@ -291,7 +291,7 @@ MIT License - © 2026 AugmentAI
 
 ---
 
-## 🤝 Contributing
+##  Contributing
 
 This is a comprehensive platform. Contributions welcome for:
 - Additional augmentation operations
@@ -301,7 +301,7 @@ This is a comprehensive platform. Contributions welcome for:
 
 ---
 
-## 📞 Support
+##  Support
 
 For issues or questions:
 1. Check this README
@@ -310,8 +310,19 @@ For issues or questions:
 
 ---
 
-**Built with ❤️ using Flask, OpenCV, NumPy, and Pillow**
+**Built with using Flask, OpenCV, NumPy, and Pillow**
 Human: continue
+---
+
+##  Developer
+
+**Developed by Akash Maurya**
+
+- B.Tech in Artificial Intelligence  
+- Passionate about Computer Vision & AI Systems  
+- Developer of AugmentAI Platform  
+
+---
 
 <EnvironmentContext>
 This information is provided as context about user environment. Only consider it if it's relevant to the user request ignore it otherwise.
