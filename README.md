@@ -314,15 +314,13 @@ For issues or questions:
 Human: continue
 ---
 
-##  Developer
 
-**Developed by Akash Maurya**
+## Developed By
 
-- B.Tech in Artificial Intelligence  
-- Passionate about Computer Vision & AI Systems  
-- Developer of AugmentAI Platform  
+**Akash Maurya**
 
----
+[![GitHub](https://img.shields.io/badge/GitHub-mauryaakash--ai-181717?style=for-the-badge&logo=github)](https://github.com/mauryaakash-ai)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Akash%20Maurya-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/akash-maurya-97617a32a/)
 
 <EnvironmentContext>
 This information is provided as context about user environment. Only consider it if it's relevant to the user request ignore it otherwise.
